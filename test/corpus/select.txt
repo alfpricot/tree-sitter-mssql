@@ -3351,3 +3351,176 @@ UNION ALL
                 (relation
                   (object_reference
                     (identifier)))))))))))
+
+================================================================================
+A parenthesized nested set operation can be the first operand
+================================================================================
+
+(SELECT a FROM t UNION SELECT b FROM u) UNION SELECT c FROM v;
+
+---
+
+(program
+  (batch
+    (statement
+      (set_operation
+        (subquery
+          (set_operation
+            (query_specification
+              (select
+                (keyword_select)
+                (select_expression
+                  (term
+                    (field
+                      (identifier)))))
+              (from
+                (keyword_from)
+                (relation
+                  (object_reference
+                    (identifier)))))
+            (keyword_union)
+            (query_specification
+              (select
+                (keyword_select)
+                (select_expression
+                  (term
+                    (field
+                      (identifier)))))
+              (from
+                (keyword_from)
+                (relation
+                  (object_reference
+                    (identifier)))))))
+        (keyword_union)
+        (query_specification
+          (select
+            (keyword_select)
+            (select_expression
+              (term
+                (field
+                  (identifier)))))
+          (from
+            (keyword_from)
+            (relation
+              (object_reference
+                (identifier)))))))))
+
+================================================================================
+A nested set operation operand sorts with OFFSET and FETCH
+================================================================================
+
+SELECT a FROM t UNION (SELECT b FROM u UNION SELECT c FROM v ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY);
+
+---
+
+(program
+  (batch
+    (statement
+      (set_operation
+        (query_specification
+          (select
+            (keyword_select)
+            (select_expression
+              (term
+                (field
+                  (identifier)))))
+          (from
+            (keyword_from)
+            (relation
+              (object_reference
+                (identifier)))))
+        (keyword_union)
+        (subquery
+          (set_operation
+            (query_specification
+              (select
+                (keyword_select)
+                (select_expression
+                  (term
+                    (field
+                      (identifier)))))
+              (from
+                (keyword_from)
+                (relation
+                  (object_reference
+                    (identifier)))))
+            (keyword_union)
+            (query_specification
+              (select
+                (keyword_select)
+                (select_expression
+                  (term
+                    (field
+                      (identifier)))))
+              (from
+                (keyword_from)
+                (relation
+                  (object_reference
+                    (identifier)))))
+            (order_by
+              (keyword_order)
+              (keyword_by)
+              (order_target
+                (literal)))
+            (offset_fetch
+              (keyword_offset)
+              (literal)
+              (keyword_rows)
+              (keyword_fetch)
+              (keyword_next)
+              (literal)
+              (keyword_rows)
+              (keyword_only))))))))
+
+================================================================================
+A sorted operand without TOP or OFFSET is accepted although SQL Server rejects it
+================================================================================
+
+(SELECT a FROM t ORDER BY a) UNION ALL (SELECT b FROM u ORDER BY b);
+
+---
+
+(program
+  (batch
+    (statement
+      (set_operation
+        (subquery
+          (query_specification
+            (select
+              (keyword_select)
+              (select_expression
+                (term
+                  (field
+                    (identifier)))))
+            (from
+              (keyword_from)
+              (relation
+                (object_reference
+                  (identifier)))))
+          (order_by
+            (keyword_order)
+            (keyword_by)
+            (order_target
+              (field
+                (identifier)))))
+        (keyword_union)
+        (keyword_all)
+        (subquery
+          (query_specification
+            (select
+              (keyword_select)
+              (select_expression
+                (term
+                  (field
+                    (identifier)))))
+            (from
+              (keyword_from)
+              (relation
+                (object_reference
+                  (identifier)))))
+          (order_by
+            (keyword_order)
+            (keyword_by)
+            (order_target
+              (field
+                (identifier)))))))))

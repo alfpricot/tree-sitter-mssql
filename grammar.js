@@ -72,6 +72,8 @@ export default grammar({
     // only the token after `)` (UNION, EXCEPT or INTERSECT) tells them
     // apart.
     [$._query_specification_core, $._query_specification_core_no_into],
+    [$._query_specification_core, $._query_specification_later],
+    [$.set_operation, $._nested_set_operation],
   ],
 
   precedences: (_) => [

@@ -127,7 +127,8 @@ export default {
   // one carrying its own ORDER BY [OFFSET ... FETCH], which scopes to that
   // operand alone (SQL Server accepts it there only alongside TOP or
   // OFFSET/FETCH, which the grammar does not check), or a nested set
-  // operation. A plain `(SELECT ...)` operand stays a `query_specification`.
+  // operation (`_nested_set_operation`). A plain `(SELECT ...)` operand
+  // stays a `query_specification`.
   // Aliased to `subquery`, so the tree matches a derived table with the
   // same body: the sort sits beside the operand's `query_specification`
   // inside the parentheses, never on the operand itself.
@@ -139,7 +140,39 @@ export default {
           $.order_by,
           optional($.offset_fetch),
         ),
-        $.set_operation,
+        alias($._nested_set_operation, $.set_operation),
+      ),
+    ),
+
+  // A set operation nested inside a parenthesized operand. It is not the
+  // first query of the statement, so no branch takes INTO, and OPTION and
+  // FOR belong to the outermost statement only. Its own ORDER BY is valid
+  // only with OFFSET ... FETCH, since a set operation has no TOP of its
+  // own, so the sort comes with OFFSET ... FETCH or not at all.
+  _nested_set_operation: ($) =>
+    prec.right(
+      seq(
+        choice(
+          alias($._query_specification_later, $.query_specification),
+          alias($._parenthesized_branch, $.subquery),
+        ),
+        repeat1(
+          seq(
+            field(
+              'operation',
+              choice(
+                seq($.keyword_union, optional($.keyword_all)),
+                $.keyword_except,
+                $.keyword_intersect,
+              ),
+            ),
+            choice(
+              alias($._query_specification_later, $.query_specification),
+              alias($._parenthesized_branch, $.subquery),
+            ),
+          ),
+        ),
+        optional(seq($.order_by, $.offset_fetch)),
       ),
     ),
 
