@@ -16493,6 +16493,10 @@
         {
           "type": "query_specification",
           "named": true
+        },
+        {
+          "type": "subquery",
+          "named": true
         }
       ]
     }
