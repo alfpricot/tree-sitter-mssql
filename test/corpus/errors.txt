@@ -1022,3 +1022,118 @@ SELECT 1;
           (select_expression
             (term
               value: (literal))))))))
+
+================================================================================
+SELECT INTO is not legal inside a nested set operation operand
+================================================================================
+
+SELECT a FROM t UNION ALL (SELECT b INTO #y FROM u UNION SELECT c FROM v);
+
+---
+
+(program
+  (batch
+    (statement
+      (set_operation
+        (query_specification
+          (select
+            (keyword_select)
+            (select_expression
+              (term
+                value: (field
+                  name: (identifier)))))
+          (from
+            (keyword_from)
+            (relation
+              (object_reference
+                name: (identifier)))))
+        operation: (keyword_union)
+        operation: (keyword_all)
+        (subquery
+          (set_operation
+            (query_specification
+              (select
+                (keyword_select)
+                (select_expression
+                  (term
+                    value: (field
+                      name: (identifier))
+                    alias: (identifier))))
+              (ERROR)
+              (from
+                (keyword_from)
+                (relation
+                  (object_reference
+                    name: (identifier)))))
+            operation: (keyword_union)
+            (query_specification
+              (select
+                (keyword_select)
+                (select_expression
+                  (term
+                    value: (field
+                      name: (identifier)))))
+              (from
+                (keyword_from)
+                (relation
+                  (object_reference
+                    name: (identifier)))))))))))
+
+================================================================================
+A nested set operation operand sorts only with OFFSET and FETCH
+================================================================================
+
+SELECT a FROM t UNION (SELECT b FROM u UNION SELECT c FROM v ORDER BY 1);
+
+---
+
+(program
+  (batch
+    (statement
+      (set_operation
+        (query_specification
+          (select
+            (keyword_select)
+            (select_expression
+              (term
+                value: (field
+                  name: (identifier)))))
+          (from
+            (keyword_from)
+            (relation
+              (object_reference
+                name: (identifier)))))
+        operation: (keyword_union)
+        (subquery
+          (set_operation
+            (query_specification
+              (select
+                (keyword_select)
+                (select_expression
+                  (term
+                    value: (field
+                      name: (identifier)))))
+              (from
+                (keyword_from)
+                (relation
+                  (object_reference
+                    name: (identifier)))))
+            operation: (keyword_union)
+            (query_specification
+              (select
+                (keyword_select)
+                (select_expression
+                  (term
+                    value: (field
+                      name: (identifier)))))
+              (from
+                (keyword_from)
+                (relation
+                  (object_reference
+                    name: (identifier))))))
+          (ERROR
+            (order_by
+              (keyword_order)
+              (keyword_by)
+              (order_target
+                (literal)))))))))
