@@ -447,7 +447,11 @@ export default {
   // A regular identifier: letters, digits, `_`, `#` and `$` after the first
   // character, per SQL Server's identifier rules (`addr##1` is legal).
   _identifier: (_) => new RegExp(`[${IDENTIFIER_START}][${IDENTIFIER_CONTINUE}]*`),
-  _tsql_parameter: (_) => new RegExp(`@[${IDENTIFIER_START}][${IDENTIFIER_CONTINUE}]*`),
+  // A variable or parameter. The `@` is the identifier's first character,
+  // so the character after it follows the subsequent-character rule and may
+  // be a digit, `_`, `#` or `$` (`@2NL` is legal). `@` itself is left out of
+  // that set so `@@name` stays a system variable.
+  _tsql_parameter: (_) => new RegExp(`@[${IDENTIFIER_CONTINUE}]+`),
   _tsql_system_variable: (_) => /@@[A-Za-z_][0-9A-Za-z_]*/,
   _temporary_table: (_) => new RegExp(`#{1,2}[${IDENTIFIER_START}][${IDENTIFIER_CONTINUE}]*`),
   _bracketed_identifier: (_) => /\[([^\]]|\]\])+\]/,

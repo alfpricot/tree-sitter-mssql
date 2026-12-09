@@ -67,6 +67,13 @@ export default grammar({
     // `IF cond stmt ;` — the `;` may start a `; ELSE` clause or end the IF;
     // see else_clause.
     [$.if_statement],
+    // `(SELECT ... ORDER BY ...)` — a parenthesized query on its own (INTO
+    // allowed), or a set-operation operand with its own sort (no INTO);
+    // only the token after `)` (UNION, EXCEPT or INTERSECT) tells them
+    // apart.
+    [$._query_specification_core, $._query_specification_core_no_into],
+    [$._query_specification_core, $._query_specification_later],
+    [$.set_operation, $._nested_set_operation],
   ],
 
   precedences: (_) => [

@@ -243,3 +243,63 @@ SELECT "a""b", "plain" FROM "t";
           (relation
             (object_reference
               (identifier))))))))
+
+================================================================================
+Variables whose name starts with a digit, #, or $ after the @
+================================================================================
+
+DECLARE @2NL nvarchar(8) = REPLICATE(CHAR(10), 2), @1 int, @#tmp int, @$amt money;
+SELECT @2NL, @1, @#tmp, @$amt, @@ROWCOUNT;
+
+--------------------------------------------------------------------------------
+
+(program
+  (batch
+    (statement
+      (var_declarations
+        (keyword_declare)
+        (var_declaration
+          (identifier)
+          (nvarchar
+            (keyword_nvarchar)
+            (literal))
+          (invocation
+            (object_reference
+              (identifier))
+            (term
+              (invocation
+                (object_reference
+                  (identifier))
+                (term
+                  (literal))))
+            (term
+              (literal))))
+        (var_declaration
+          (identifier)
+          (keyword_int))
+        (var_declaration
+          (identifier)
+          (keyword_int))
+        (var_declaration
+          (identifier)
+          (keyword_money))))
+    (statement
+      (query_specification
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (field
+                (identifier)))
+            (term
+              (field
+                (identifier)))
+            (term
+              (field
+                (identifier)))
+            (term
+              (field
+                (identifier)))
+            (term
+              (field
+                (identifier)))))))))

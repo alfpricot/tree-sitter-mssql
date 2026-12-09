@@ -90,12 +90,11 @@ export default {
   // trailing clause outright (`SELECT a FROM t ORDER BY 1 UNION SELECT b
   // FROM u` errors, pinned in errors.txt), so `query_specification` — not
   // the trailing-clause-bearing `_select_statement` — is what every branch
-  // composes from. A *parenthesized* branch's own trailing clause
+  // composes from. A *parenthesized* branch is a `( <query_expression> )`
+  // operand instead, and may carry its own ORDER BY [OFFSET ... FETCH]
   // (`(SELECT TOP 1 a FROM t ORDER BY a) UNION ALL (SELECT TOP 1 b FROM u
-  // ORDER BY b)`, valid when TOP or OFFSET/FETCH is present) is not modeled
-  // either way — it already failed to parse before this rule existed, and
-  // this change does not resolve or worsen that gap; see
-  // test/fixtures/README.md's "Not parsed on purpose" section.
+  // ORDER BY b)`) or be a nested set operation (`... UNION ALL (SELECT b
+  // FROM u UNION SELECT c FROM v)`); see `_parenthesized_branch`.
   // The first branch may carry INTO. Every later branch is the same node
   // kind with INTO removed, so `SELECT a INTO #x UNION SELECT b INTO #y`
   // does not parse. Parentheses stay on the branch, not on the union's
@@ -103,7 +102,7 @@ export default {
   set_operation: ($) =>
     prec.right(
       seq(
-        $.query_specification,
+        choice($.query_specification, alias($._parenthesized_branch, $.subquery)),
         repeat1(
           seq(
             field(
@@ -114,10 +113,66 @@ export default {
                 $.keyword_intersect,
               ),
             ),
-            alias($._query_specification_later, $.query_specification),
+            choice(
+              alias($._query_specification_later, $.query_specification),
+              alias($._parenthesized_branch, $.subquery),
+            ),
           ),
         ),
         trailing_sort_and_hint_clauses($),
+      ),
+    ),
+
+  // A parenthesized set-operation operand that is more than a bare SELECT:
+  // one carrying its own ORDER BY [OFFSET ... FETCH], which scopes to that
+  // operand alone (SQL Server accepts it there only alongside TOP or
+  // OFFSET/FETCH, which the grammar does not check), or a nested set
+  // operation (`_nested_set_operation`). A plain `(SELECT ...)` operand
+  // stays a `query_specification`.
+  // Aliased to `subquery`, so the tree matches a derived table with the
+  // same body: the sort sits beside the operand's `query_specification`
+  // inside the parentheses, never on the operand itself.
+  _parenthesized_branch: ($) =>
+    wrapped_in_parenthesis(
+      choice(
+        seq(
+          alias($._query_specification_core_no_into, $.query_specification),
+          $.order_by,
+          optional($.offset_fetch),
+        ),
+        alias($._nested_set_operation, $.set_operation),
+      ),
+    ),
+
+  // A set operation nested inside a parenthesized operand. It is not the
+  // first query of the statement, so no branch takes INTO, and OPTION and
+  // FOR belong to the outermost statement only. Its own ORDER BY is valid
+  // only with OFFSET ... FETCH, since a set operation has no TOP of its
+  // own, so the sort comes with OFFSET ... FETCH or not at all.
+  _nested_set_operation: ($) =>
+    prec.right(
+      seq(
+        choice(
+          alias($._query_specification_later, $.query_specification),
+          alias($._parenthesized_branch, $.subquery),
+        ),
+        repeat1(
+          seq(
+            field(
+              'operation',
+              choice(
+                seq($.keyword_union, optional($.keyword_all)),
+                $.keyword_except,
+                $.keyword_intersect,
+              ),
+            ),
+            choice(
+              alias($._query_specification_later, $.query_specification),
+              alias($._parenthesized_branch, $.subquery),
+            ),
+          ),
+        ),
+        optional(seq($.order_by, $.offset_fetch)),
       ),
     ),
 
@@ -126,6 +181,11 @@ export default {
   // node, while the parentheses around `(SELECT 1 ORDER BY 1)` stay
   // outside that node and around the trailing clauses too.
   _query_specification_core: ($) => query_specification_body($),
+
+  // The no-INTO body as its own rule, so aliasing it yields one
+  // `query_specification` node; aliasing the bare `seq` would rename each
+  // of its children instead.
+  _query_specification_core_no_into: ($) => query_specification_body_no_into($),
 
   // One branch of a set_operation. A named rule, not an inline helper, so
   // the branch is one node rather than a flat list of its children.
