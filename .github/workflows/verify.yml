@@ -157,6 +157,9 @@ jobs:
           node test/generate-node-kinds.mjs
           git diff --exit-code -- test/node-kinds.txt
 
+      - name: Compile the scanner with warnings as errors
+        run: cc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsyntax-only -Isrc src/scanner.c
+
       - name: Fail if a create/alter/drop rule is unregistered or versions.json cites a missing kind or case
         run: node test/check-registries.mjs
 
