@@ -1,18 +1,14 @@
 # Fixtures
 
-Real T-SQL that the grammar must parse with zero `ERROR` and `MISSING` nodes: sanitized real
-objects, SQL snippets a T-SQL linter/formatter's own test suite feeds its parser, and examples
-from Microsoft's T-SQL reference. They are the integration check that sits next to the
-per-construct corpus tests: a construct that first appears in a fixture also gets a corpus test.
+Real T-SQL that the grammar must parse with zero `ERROR` and `MISSING` nodes: sanitized real objects, SQL snippets a T-SQL linter/formatter's own test suite feeds its parser, and examples from Microsoft's T-SQL reference. They are the integration check that sits next to the per-construct corpus tests: a construct that first appears in a fixture also gets a corpus test.
 
 Run the check with:
 
 ```bash
-for f in test/fixtures/*.sql; do printf "%s: " "$f"; npx --yes --package=tree-sitter-cli@0.27.1 -- tree-sitter parse "$f" | grep -c "ERROR\|MISSING"; done
+for f in test/fixtures/*.sql; do printf "%s: " "$f"; npx --no-install tree-sitter parse "$f" | grep -c "ERROR\|MISSING"; done
 ```
 
-Files are named for the T-SQL construct(s) they exercise, not for where the SQL came from. The
-handful of T-SQL shapes the grammar deliberately does not parse are listed in the last section.
+Files are named for the T-SQL construct(s) they exercise, not for where the SQL came from. The handful of T-SQL shapes the grammar deliberately does not parse are listed in the last section.
 
 ## Statements and DDL
 
@@ -192,29 +188,15 @@ handful of T-SQL shapes the grammar deliberately does not parse are listed in th
 
 ## Formatter parity inputs
 
-`create_table_basic.sql` and the eight `case_expression_tiers.sql`-style files above are a T-SQL
-formatter's parity inputs, one statement group per file, copied verbatim.
+`create_table_basic.sql` and the eight `case_expression_tiers.sql`-style files above are a T-SQL formatter's parity inputs, one statement group per file, copied verbatim.
 
-Everything above that originated from a T-SQL linter's own rule-category test suite (best
-practice, deprecated syntax, execution issues, miscellaneous, naming, performance, script
-structure, style) has been split into the many small, per-construct files listed in the tables
-above, keeping only the SQL shapes that exercise a parser path not already covered elsewhere in
-this directory — the lint rule each snippet originally tested is not relevant to a grammar's
-fixture corpus. Two of the source snippets were never valid T-SQL to begin with and were left out
-entirely: a deliberately unterminated string literal, and a scalar function whose body is a bare
-`RETURN` without `BEGIN`/`END`. Both are inputs the linter tolerates, not syntax SQL Server
-accepts. Three more were dropped as out of scope rather than modeled: `COMPUTE` and the
-`*=`/`=*` outer-join operators are syntax SQL Server removed outright (compatibility level 90 and
-SQL Server 2012), nothing the grammar's consumers run can execute them, and no corpus shows them.
+Everything above that originated from a T-SQL linter's own rule-category test suite (best practice, deprecated syntax, execution issues, miscellaneous, naming, performance, script structure, style) has been split into the small, per-construct files listed in the tables above. Only the SQL shapes that exercise a parser path not already covered elsewhere in this directory were kept; the lint rule each snippet originally tested is not relevant to a grammar's fixture corpus.
+
+Two of the source snippets were never valid T-SQL to begin with and were left out entirely: a deliberately unterminated string literal, and a scalar function whose body is a bare `RETURN` without `BEGIN`/`END`. Both are inputs the linter tolerates, not syntax SQL Server accepts. Three more were dropped as out of scope rather than modeled: `COMPUTE` and the `*=`/`=*` outer-join operators. SQL Server removed that syntax outright (compatibility level 90 and SQL Server 2012), nothing the grammar's consumers run can execute it, and no corpus shows it.
 
 ## Not parsed on purpose
 
-Every file above parses with zero `ERROR`/`MISSING` nodes; nothing is pending. The T-SQL shapes
-the grammar knowingly leaves out, so a new fixture does not go looking for a rule that was
-decided against. `../../docs/accepted-gaps.md` is the ledger of the ones that are genuine
-mismatches with SQL Server's own behavior (a ledger entry there means the grammar and SQL Server
-disagree; a row here means only that a fixture shouldn't go looking for this rule, whether or not
-they disagree):
+Every file above parses with zero `ERROR`/`MISSING` nodes; nothing is pending. This table lists the T-SQL shapes the grammar knowingly leaves out, so a new fixture does not go looking for a rule that was decided against. [`docs/accepted-gaps.md`](../../docs/accepted-gaps.md) is the ledger of the ones that are genuine mismatches with SQL Server's own behavior. A ledger entry there means the grammar and SQL Server disagree; a row here means only that a fixture shouldn't go looking for this rule, whether or not they disagree.
 
 | Construct | Why |
 |---|---|
