@@ -10,27 +10,34 @@ A tree-sitter grammar for Microsoft SQL Server T-SQL, with Rust and Node.js bind
 ## Local setup
 
 ```sh
-npm install --ignore-scripts
-npx --yes --package=tree-sitter-cli@0.27.1 -- tree-sitter generate
+npm ci --ignore-scripts
+npm rebuild tree-sitter-cli
+npx --no-install tree-sitter generate
 cargo build
 ```
 
-`--ignore-scripts` skips the package's own `node-gyp-build` install script, which needs a C++ build toolchain. Regenerate the parser and commit the diff after any `grammar.js` change; a committed parser that has drifted from the grammar is a CI failure. On a machine without MSVC, prefix `tree-sitter test` and `tree-sitter parse` with `CC=gcc CXX=g++`.
+You need Node.js 26 (`.nvmrc`; `package.json` requires 24 or newer) and Rust 1.85 or newer. `--ignore-scripts` skips the package's own `node-gyp-build` install script, which needs a C++ build toolchain, and the CLI's binary download, which `npm rebuild tree-sitter-cli` fetches. The exact tree-sitter CLI version is declared in `package.json` and resolved by `package-lock.json`; CI uses the same lockfile. Regenerate the parser and commit the diff after any `grammar.js` change; a committed parser that has drifted from the grammar is a CI failure. On a machine without MSVC, prefix `tree-sitter test` and `tree-sitter parse` with `CC=gcc CXX=g++`.
 
 ## Validation before a pull request
 
 ```sh
-npx --yes --package=tree-sitter-cli@0.27.1 -- tree-sitter test
+npx --no-install tree-sitter test
 node test/generate-node-kinds.mjs
 node test/check-registries.mjs
+node --test tools/*.test.mjs
 npm run lint
 npm run format:check
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
+npm test
 ```
 
-`test/corpus/` holds per-construct tree assertions and `test/fixtures/*.sql` are larger files checked for `ERROR`, `MISSING`, and zero-width nodes; [docs/development.md](docs/development.md) has the fixture loop. CI (`Verify`) runs all of this, plus the Node binding tests (`npm test`), secret scanning, and workflow linting.
+`test/corpus/` holds per-construct tree assertions and `test/fixtures/*.sql` are larger files checked for `ERROR`, `MISSING`, and zero-width nodes; [docs/development.md](docs/development.md) has the fixture loop. `npm run lint` also type-checks `test/`, `tools/`, and `bindings/node/` with `tsc`. `npm test` needs a full `npm ci` so the native addon is built.
+
+CI (`Verify`) runs all of this, plus secret scanning, workflow linting, and the version, package-contents, and job-plan checks from the shared [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools) actions. It also compiles `src/scanner.c` with `-Wall -Wextra -Wpedantic -Werror`, fuzzes the parser with `npx --no-install tree-sitter fuzz` when the scanner changes (the command exits 0 even when a case fails, so read its summary for `failed fuzzing`), and, when a path the crate builds from changes, builds the crate with Rust 1.85, its declared `rust-version`. A pull request that changes only docs, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs, and so does a draft, whose final `Verify` check fails until it is marked ready.
+
+The two release scripts in `tools/` (`release-policy.mjs` and `package-check.mjs`) are not what CI runs, apart from `release-policy.test.mjs`: Verify and Release call the shared actions instead. They stay for local checks and because a release re-run of a tag cut before the move to the shared actions runs that tag's own `release.yml`, which reads them from `main`. To run the shared versions locally, clone tree-sitter-tools next to this repository and run `node ../tree-sitter-tools/scripts/package-check.mjs` (or `release-policy.mjs versions`) from here.
 
 ## Pull requests
 
@@ -40,6 +47,16 @@ cargo test
 - Regenerate and commit `src/parser.c` and `test/node-kinds.txt` alongside any `grammar.js` change; CI diffs both against a fresh regenerate and fails on drift.
 - Add a corpus case, or extend a fixture, for any new construct.
 - A node-kind addition, removal, or rename is part of the published API surface (see [docs/consuming.md](docs/consuming.md)); call it out in the description so it reaches `CHANGELOG.md`.
+
+## Releases
+
+Releases are cut by gala from the Conventional Commit history when `dev` is promoted to `main`; do not bump versions or edit `CHANGELOG.md` by hand. `feat` commits bump the minor version, `fix`, `perf`, `refactor` and `revert` bump the patch version, and a `!` suffix or `BREAKING CHANGE:` footer bumps the major version. The version lives in `Cargo.toml`, `package.json`, and `tree-sitter.json`, and a release bumps all three and regenerates the parser in the release commit.
+
+Before the next promotion to `main`, the repository needs this setup:
+
+- Two environments, `release` and `publish`.
+- The `RELEASE_DEPLOY_KEY` secret moved into the `release` environment (not at repository level), with a matching write deploy key that is a bypass actor on the `main` and `dev` rulesets and the `v*` tag ruleset. The `Gala release` workflow runs in that environment and passes the key only to the step that runs gala.
+- A trusted publisher on crates.io for `tree-sitter-mssql` and on npm for `tree-sitter-mssql`, each naming this repository, the workflow file `release.yml`, and the environment `publish`. The `Release` workflow exchanges the job's OIDC token for short-lived publish credentials, so the current workflow uses no `CARGO_REGISTRY_TOKEN` or `NPM_TOKEN` secret. Keep both secrets anyway while a tag cut before this setup might need a release re-run: such a re-run runs that tag's own `release.yml`, which still reads them. GitHub Packages uses the workflow's own token.
 
 ## Documentation
 
