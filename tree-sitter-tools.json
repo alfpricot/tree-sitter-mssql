@@ -1,0 +1,3 @@
+{
+  "pythonPaths": ["test/fixtures/cte_multiple.sql"]
+}
