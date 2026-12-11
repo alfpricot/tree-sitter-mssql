@@ -4,7 +4,8 @@
 # release commit is exactly what release.yml publishes.
 kind = "app"
 manager = "cargo"
-# release.yml publishes crates.io, npm and GitHub Packages from the tag, so
+# release.yml publishes crates.io, npm, GitHub Packages, and (once enabled)
+# PyPI from the tag, so
 # gala stops after tagging.
 publish = false
 # release.yml's github-release job creates the GitHub Release (with the WASM
