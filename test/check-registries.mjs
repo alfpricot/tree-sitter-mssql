@@ -74,19 +74,20 @@ for (const section of ['nodeKinds', 'deprecated']) {
       missing.push(`${where}: not a node kind in test/node-kinds.txt`);
     }
     const citation = entry.corpusCase ?? '';
-    const files = [...citation.matchAll(/test\/corpus\/[\w.-]+\.txt/g)].map((m) => m[0]);
+    const corpusFiles = [...citation.matchAll(/test\/corpus\/[\w.-]+\.txt/g)].map((m) => m[0]);
     const titles = [...citation.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-    if (files.length !== 1 || titles.length === 0) {
+    if (corpusFiles.length !== 1 || titles.length === 0) {
       missing.push(`${where}: corpusCase must name one test/corpus file and a quoted case title`);
       continue;
     }
-    const known = titlesOf(files[0]);
+    const known = titlesOf(corpusFiles[0]);
     if (known === null) {
-      missing.push(`${where}: ${files[0]} does not exist`);
+      missing.push(`${where}: ${corpusFiles[0]} does not exist`);
       continue;
     }
     for (const title of titles) {
-      if (!known.has(title)) missing.push(`${where}: no case titled "${title}" in ${files[0]}`);
+      if (!known.has(title))
+        missing.push(`${where}: no case titled "${title}" in ${corpusFiles[0]}`);
     }
   }
 }
