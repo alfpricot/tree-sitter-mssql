@@ -5,9 +5,13 @@ How to build and test the grammar. [CONTRIBUTING.md](../CONTRIBUTING.md) lists t
 ## Building
 
 ```sh
-npx --yes --package=tree-sitter-cli@0.27.1 -- tree-sitter generate
+npm ci --ignore-scripts
+npm rebuild tree-sitter-cli
+npx --no-install tree-sitter generate
 cargo build
 ```
+
+`--ignore-scripts` skips the package's own `node-gyp-build` install script, which needs a C++ build toolchain, and also the CLI's binary download, which `npm rebuild tree-sitter-cli` then fetches. The CLI version is the `tree-sitter-cli` devDependency in `package.json`, resolved by `package-lock.json`; CI uses the same lockfile.
 
 The generated parser (`src/parser.c`, `src/grammar.json`, `src/node-types.json`) is committed, so consumers can build the C parser through `cc` during `cargo build` without needing the tree-sitter CLI themselves. Regenerate and commit the diff after any `grammar.js` change.
 
@@ -18,20 +22,20 @@ The block comment is lexed by `src/scanner.c` rather than a regex, because T-SQL
 ## Testing
 
 ```sh
-npx --yes --package=tree-sitter-cli@0.27.1 -- tree-sitter test
+npx --no-install tree-sitter test
 cargo test
 ```
 
 On a machine without MSVC, point the CLI at another C compiler:
 
 ```sh
-CC=gcc CXX=g++ npx --yes --package=tree-sitter-cli@0.27.1 -- tree-sitter test
+CC=gcc CXX=g++ npx --no-install tree-sitter test
 ```
 
 `test/corpus/` holds the per-construct tree assertions. `test/corpus/errors.txt` deliberately pins error recovery on invalid input and is hand-written — `tree-sitter test --update` refuses to touch it. Every file under `test/fixtures/*.sql` should also parse with zero `ERROR`/`MISSING`/zero-width nodes:
 
 ```sh
-for f in test/fixtures/*.sql; do printf "%s: " "$f"; CC=gcc CXX=g++ npx --yes --package=tree-sitter-cli@0.27.1 -- tree-sitter parse "$f" 2>/dev/null | grep -c "ERROR\|MISSING"; done
+for f in test/fixtures/*.sql; do printf "%s: " "$f"; CC=gcc CXX=g++ npx --no-install tree-sitter parse "$f" 2>/dev/null | grep -c "ERROR\|MISSING"; done
 ```
 
 Regenerate `test/node-kinds.txt` after any change to a node kind or field name:
@@ -48,19 +52,22 @@ node test/check-registries.mjs
 
 ## Lint and format
 
-`oxlint` and `oxfmt` are devDependencies (configured in `.oxlintrc.json` and `.oxfmtrc.json`), so they run from this checkout's own `node_modules` rather than through a one-off `npx --package=...` call. Install them once, skipping the package's own `node-gyp-build` install script, which needs a C++ build toolchain that linting does not:
+`oxlint`, `oxfmt`, and `typescript` are devDependencies (configured in `.oxlintrc.json`, `.oxfmtrc.json`, and `tsconfig.json`), so they run from this checkout's own `node_modules` after the `npm ci --ignore-scripts` above:
 
 ```sh
-npm install --ignore-scripts
 npm run lint
 npm run format:check
 ```
 
-`npm run format` applies fixes. `lint` runs against `grammar.js`, `grammar/`, `test/`, and `bindings/node/`; `format` and `format:check` cover `grammar.js`, `grammar/**/*.js`, `test/*.mjs`, `tools/*.mjs`, and `bindings/node/*.js`. `src/**` is generated and excluded.
+`npm run format` applies fixes. `lint` runs oxlint against `grammar.js`, `grammar/`, `test/`, `tools/`, and `bindings/node/`, then type-checks `test/*.mjs`, `tools/`, and `bindings/node/` with `tsc`. `format` and `format:check` cover `grammar.js`, `grammar/**/*.js`, `test/*.mjs`, `tools/**/*.mjs`, `bindings/node/*.js`, and `bindings/node/*.d.ts`. `src/**` is generated and excluded.
 
 ## Performance and fuzzing
 
-Every `Verify` run's job summary reports the fixture set's parse throughput (bytes/ms) and the current `src/parser.c` size, so a change's effect on either is visible without a separate benchmark step. The `cargo-fuzz` target in `fuzz/` fuzzes the parser and `src/scanner.c` against arbitrary input. It is run locally rather than in CI, on Linux or macOS with a nightly Rust toolchain, `clang`, and `cargo-fuzz` installed (`cargo install cargo-fuzz --locked`). Seed the corpus from the fixtures and run it from the repository root:
+The job summary of every `Verify` run that builds the grammar reports the fixture set's parse throughput (bytes/ms) and the current `src/parser.c` size, so a change's effect on either is visible without a separate benchmark step.
+
+When a pull request changes `src/scanner.c` or `verify.yml`, `Verify` also runs `npx --no-install tree-sitter fuzz --iterations 100` and fails on a `failed fuzzing` line in its output, since the command exits 0 even when a case fails.
+
+The `cargo-fuzz` target in `fuzz/` fuzzes the parser and `src/scanner.c` against arbitrary input. It runs longer and under AddressSanitizer, so it is run locally rather than in CI. It needs Linux or macOS with a nightly Rust toolchain, `clang`, and `cargo-fuzz` installed (`cargo install cargo-fuzz --locked`). Seed the corpus from the fixtures and run it from the repository root:
 
 ```sh
 mkdir -p fuzz/corpus/parse

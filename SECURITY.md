@@ -2,17 +2,26 @@
 
 ## Reporting a vulnerability
 
-Found a parser crash or hang on some input? Include the input (or a minimized version) and which binding you used (Rust, Node, or the C API) in a normal GitHub issue. If it looks like it could be used to cause trouble for a downstream consumer before a fix ships, do not open a public issue; use [GitHub's private vulnerability reporting](https://github.com/alfpricot/tree-sitter-mssql/security/advisories/new) instead, and include what you found, how to reproduce it, and the impact you expect.
+Do not open a public issue. Report it privately through [GitHub's private vulnerability reporting](https://github.com/alfpricot/tree-sitter-mssql/security/advisories/new), and include what you found, how to reproduce it, and the impact you expect.
 
 ## Scope
 
-This policy covers the grammar, the generated parser, the scanner, and the Rust and Node.js bindings in this repository.
+This policy covers the grammar, the generated parser, the scanner, and every package built from this repository:
+
+- the `tree-sitter-mssql` crate on crates.io;
+- the `tree-sitter-mssql` package on npm and its `@alfpricot/tree-sitter-mssql` copy on GitHub Packages, including the prebuilt native addons;
+- the `tree-sitter-mssql` Python package, once it is published to PyPI;
+- the Go module `github.com/alfpricot/tree-sitter-mssql`;
+- the `tree-sitter-mssql.wasm` build attached to each GitHub Release.
+
+A memory-safety bug, a hang, or runaway memory use on untrusted input is in scope. With a report, include the input (or a minimized version) and which binding you used (Rust, Node.js, Python, Go, the WebAssembly build, or the C API).
 
 ## Supported versions
 
-Fixes land on the latest published release.
+Only the latest release receives fixes. A fix ships as a new release cut from `main`.
 
 ## Practices
 
 - No credentials in the repository: `Verify` scans the working tree and the Git history for secrets on every pull request.
-- Dependencies are pinned to exact versions in `package.json`.
+- npm dependencies are pinned to exact versions in `package.json`.
+- crates.io, npm, and PyPI publish through trusted publishing (OIDC), so the repository stores no registry token.

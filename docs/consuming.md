@@ -8,11 +8,11 @@ The exported C symbol is `tree_sitter_mssql` (not `tree_sitter_sql`), so linking
 
 ## Query files
 
-Both bindings expose every query file — `HIGHLIGHTS_QUERY`, `INDENTS_QUERY`, `INJECTIONS_QUERY`, `LOCALS_QUERY`, `TAGS_QUERY` — so a consumer can load `queries/highlights.scm` without resolving the package's install path by hand. The Rust crate exports them as real `pub const` items (`tree_sitter_mssql::HIGHLIGHTS_QUERY`); the Node binding exposes them as properties of its default export (`SQL.HIGHLIGHTS_QUERY`, not a named import).
+The Rust, Node, and Python bindings expose every query file — `HIGHLIGHTS_QUERY`, `INDENTS_QUERY`, `INJECTIONS_QUERY`, `LOCALS_QUERY`, `TAGS_QUERY` — so a consumer can load `queries/highlights.scm` without resolving the package's install path by hand. The Rust crate exports them as real `pub const` items (`tree_sitter_mssql::HIGHLIGHTS_QUERY`); the Node binding exposes them as properties of its default export (`SQL.HIGHLIGHTS_QUERY`, not a named import). The Python module exposes them as module attributes (`tree_sitter_mssql.HIGHLIGHTS_QUERY`). The Go package exposes only `Language()`.
 
 ## Node-kind stability
 
-`test/node-kinds.txt` is the public API surface. It is generated from `src/node-types.json`, checked for drift on every pull request in `.github/workflows/verify.yml`, and attached to every GitHub Release so two versions can be diffed mechanically. Before 1.0, treat node-kind additions as compatible and removals or renames as breaking; call out either in the pull request or commit that makes the change so it is visible in `CHANGELOG.md`.
+`test/node-kinds.txt` is the public API surface. It is generated from `src/node-types.json`, checked for drift by `.github/workflows/verify.yml` on every pull request that runs the build jobs, and attached to every GitHub Release so two versions can be diffed mechanically. Treat node-kind additions as compatible and removals or renames as breaking; call out either in the pull request or commit that makes the change so it is visible in `CHANGELOG.md`.
 
 ## Version-specific and deprecated constructs
 
