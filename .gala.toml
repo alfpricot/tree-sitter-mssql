@@ -5,8 +5,7 @@
 kind = "app"
 manager = "cargo"
 # release.yml publishes crates.io, npm, GitHub Packages, and (once enabled)
-# PyPI from the tag, so
-# gala stops after tagging.
+# PyPI from the tag, so gala stops after tagging.
 publish = false
 # release.yml's github-release job creates the GitHub Release (with the WASM
 # build and node-kind files attached), so gala must not create a second one.
