@@ -1,22 +1,16 @@
 # Accepted gaps
 
-This is the ledger of genuine mismatches between what SQL Server itself accepts or rejects and
-what this grammar's tree does — one row per gap, whether the grammar over- or under-accepts, and
-the corpus case (or fixture) that pins the current behavior so a future change is a reviewable
-diff instead of a silent regression. It consolidates the over- and under-acceptance notes that
-were previously scattered across grammar comments with the subset of
-`test/fixtures/README.md`'s "Not parsed on purpose" table that is an actual mismatch rather than a
-construct the grammar correctly rejects because SQL Server rejects it too — see that file for the
-complete list of constructs deliberately left unmodeled, matched or not.
+This is the ledger of genuine mismatches between what SQL Server itself accepts or rejects and what this grammar's tree does. It has one row per gap, says whether the grammar over- or under-accepts, and names the corpus case (or fixture) that pins the current behavior, so a future change is a reviewable diff instead of a silent regression.
 
-An entry with no corpus case listed is a known gap in the pinning itself, not a claim that the
-behavior is untested in general — see the note on each such row.
+It consolidates the over- and under-acceptance notes that were previously scattered across grammar comments with the subset of `test/fixtures/README.md`'s "Not parsed on purpose" table that is an actual mismatch. The rest of that table lists constructs the grammar correctly rejects because SQL Server rejects them too; see that file for the complete list of constructs deliberately left unmodeled, matched or not.
+
+An entry with no corpus case listed is a known gap in the pinning itself, not a claim that the behavior is untested in general — see the note on each such row.
 
 ## Under-acceptance — constructs SQL Server accepts that this grammar rejects
 
-`test/fixtures/README.md`'s "Not parsed on purpose" table already pins two of these: the physical join hint with no join type (`HASH JOIN`/`LOOP JOIN`/`MERGE JOIN`/`REMOTE JOIN`) and the rare sub-forms of deprecated or console statements (`WRITETEXT BULK ...`, `BACKUP ... MIRROR TO`, `KILL STATS JOB`/`KILL QUERY NOTIFICATION`). See that file rather than duplicating the rows here. That same table also lists `COMPUTE`, the `*=`/`=*` outer-join operators, and `EXEC p 1 + 2`/`EXEC p @a = 1, 2` — those three are not gaps at all, since SQL Server itself rejects them too (the first two are removed constructs; the third violates Msg 119's argument-ordering rule), so the grammar's rejection already matches SQL Server's.
+`test/fixtures/README.md`'s "Not parsed on purpose" table already pins two of these. One is the physical join hint with no join type (`HASH JOIN`/`LOOP JOIN`/`MERGE JOIN`/`REMOTE JOIN`); the other covers the rare sub-forms of deprecated or console statements (`WRITETEXT BULK ...`, `BACKUP ... MIRROR TO`, `KILL STATS JOB`/`KILL QUERY NOTIFICATION`). See that file rather than duplicating the rows here. That same table also lists `COMPUTE`, the `*=`/`=*` outer-join operators, and `EXEC p 1 + 2`/`EXEC p @a = 1, 2`. Those three are not gaps at all, since SQL Server itself rejects them too: the first two are removed constructs, and the third violates Msg 119's argument-ordering rule. The grammar's rejection already matches SQL Server's.
 
-One further under-acceptance surfaced while consolidating this ledger, not yet in either source:
+One more under-acceptance is a missing rule rather than a decision. The fixtures table lists it too and points back here:
 
 | Construct | Why | Pinned by |
 | --- | --- | --- |
@@ -33,6 +27,4 @@ One further under-acceptance surfaced while consolidating this ledger, not yet i
 
 ## Adding an entry
 
-When a review or a probe finds a new gap, add a row here in the same pass as the corpus case (or
-fixture) that pins it, rather than leaving the behavior undocumented until the next audit finds it
-again.
+When a review or a probe finds a new gap, add a row here in the same pass as the corpus case (or fixture) that pins it, rather than leaving the behavior undocumented until the next audit finds it again.

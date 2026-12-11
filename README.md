@@ -1,8 +1,8 @@
 # tree-sitter-mssql
 
-[![Verify](https://github.com/alfpricot/tree-sitter-mssql/actions/workflows/verify.yml/badge.svg?branch=dev)](https://github.com/alfpricot/tree-sitter-mssql/actions/workflows/verify.yml) [![crates.io](https://img.shields.io/crates/v/tree-sitter-mssql.svg)](https://crates.io/crates/tree-sitter-mssql)
+[![Verify](https://github.com/alfpricot/tree-sitter-mssql/actions/workflows/verify.yml/badge.svg?branch=dev)](https://github.com/alfpricot/tree-sitter-mssql/actions/workflows/verify.yml) [![crates.io](https://img.shields.io/crates/v/tree-sitter-mssql.svg)](https://crates.io/crates/tree-sitter-mssql) [![npm](https://img.shields.io/npm/v/tree-sitter-mssql.svg)](https://www.npmjs.com/package/tree-sitter-mssql)
 
-A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Microsoft SQL Server Transact-SQL (T-SQL). It covers T-SQL only, not a general or multi-dialect SQL, and one grammar accepts the union of every SQL Server version's syntax, from SQL Server 2008 through the current release and Azure SQL, so a consumer never needs to know the server version a file targets. It started as a fork of [`tree-sitter-sql`](https://github.com/DerekStride/tree-sitter-sql) by Derek Stride (MIT licensed; see `LICENSE` and `NOTICE`). [docs/scope.md](docs/scope.md) holds the scope rules, version handling, and the list of covered syntax.
+A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Microsoft SQL Server Transact-SQL (T-SQL). It covers T-SQL only, not a general or multi-dialect SQL. One grammar accepts the union of every SQL Server version's syntax, from SQL Server 2008 through the current release and Azure SQL, so a consumer never needs to know the server version a file targets. It started as a fork of [`tree-sitter-sql`](https://github.com/DerekStride/tree-sitter-sql) by Derek Stride (MIT licensed; see `LICENSE` and `NOTICE`). [docs/scope.md](docs/scope.md) holds the scope rules, version handling, and the list of covered syntax.
 
 ## Installation
 
@@ -26,7 +26,7 @@ For Python:
 pip install tree-sitter-mssql
 ```
 
-The Python package is published to PyPI from the first release with PyPI publishing enabled; until then, install from a checkout with `pip install .`. Add the optional `core` extra (`pip install "tree-sitter-mssql[core]"`) to also install `tree-sitter~=0.25`.
+The Python package is not on PyPI yet: it is published from the first release with PyPI publishing enabled. Until then, install from a checkout with `pip install .`. Add the optional `core` extra (`pip install "tree-sitter-mssql[core]"`) to also install `tree-sitter~=0.25`.
 
 For Go:
 
@@ -39,10 +39,10 @@ This works from the first release tag that contains `go.mod`, since Go reads mod
 ### Requirements
 
 - Rust 1.85 or newer (the crate uses edition 2024).
-- For Node.js, the `tree-sitter` package `^0.25.0` is an optional peer dependency.
-- Python 3.11 or newer for the Python package.
+- Node.js 24 or newer for the npm package, with the `tree-sitter` package `^0.25.0` as an optional peer dependency.
+- The npm package ships prebuilt native addons only for 64-bit Linux and Windows (`linux-x64` and `win32-x64`), so those platforms need no C toolchain. Any other platform compiles the committed generated parser on install and needs a C compiler.
+- Python 3.11 or newer for the Python package. Release builds produce abi3 wheels for 64-bit Linux and Windows; any other platform builds from the sdist and needs a C compiler.
 - Go 1.26 or newer and cgo (a C compiler) for the Go package.
-- The npm package ships prebuilt native addons for `linux-x64` and `win32-x64`, so those platforms need no C toolchain. Any other platform compiles the committed generated parser on install and needs a C compiler.
 
 ## Usage
 

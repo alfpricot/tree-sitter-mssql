@@ -59,11 +59,15 @@ npm run lint
 npm run format:check
 ```
 
-`npm run format` applies fixes. `lint` runs oxlint against `grammar.js`, `grammar/`, `test/`, `tools/`, and `bindings/node/`, then type-checks `test/*.mjs`, `tools/`, and `bindings/node/` with `tsc`; `format` and `format:check` cover `grammar.js`, `grammar/**/*.js`, `test/*.mjs`, `tools/**/*.mjs`, `bindings/node/*.js`, and `bindings/node/*.d.ts`. `src/**` is generated and excluded.
+`npm run format` applies fixes. `lint` runs oxlint against `grammar.js`, `grammar/`, `test/`, `tools/`, and `bindings/node/`, then type-checks `test/*.mjs`, `tools/`, and `bindings/node/` with `tsc`. `format` and `format:check` cover `grammar.js`, `grammar/**/*.js`, `test/*.mjs`, `tools/**/*.mjs`, `bindings/node/*.js`, and `bindings/node/*.d.ts`. `src/**` is generated and excluded.
 
 ## Performance and fuzzing
 
-Every `Verify` run's job summary reports the fixture set's parse throughput (bytes/ms) and the current `src/parser.c` size, so a change's effect on either is visible without a separate benchmark step. When a pull request changes `src/scanner.c`, `Verify` also runs `npx --no-install tree-sitter fuzz --iterations 100` and fails on a `failed fuzzing` line in its output, since the command exits 0 even when a case fails. The `cargo-fuzz` target in `fuzz/` fuzzes the parser and `src/scanner.c` against arbitrary input. It runs longer and under AddressSanitizer, so it is run locally rather than in CI, on Linux or macOS with a nightly Rust toolchain, `clang`, and `cargo-fuzz` installed (`cargo install cargo-fuzz --locked`). Seed the corpus from the fixtures and run it from the repository root:
+The job summary of every `Verify` run that builds the grammar reports the fixture set's parse throughput (bytes/ms) and the current `src/parser.c` size, so a change's effect on either is visible without a separate benchmark step.
+
+When a pull request changes `src/scanner.c` or `verify.yml`, `Verify` also runs `npx --no-install tree-sitter fuzz --iterations 100` and fails on a `failed fuzzing` line in its output, since the command exits 0 even when a case fails.
+
+The `cargo-fuzz` target in `fuzz/` fuzzes the parser and `src/scanner.c` against arbitrary input. It runs longer and under AddressSanitizer, so it is run locally rather than in CI. It needs Linux or macOS with a nightly Rust toolchain, `clang`, and `cargo-fuzz` installed (`cargo install cargo-fuzz --locked`). Seed the corpus from the fixtures and run it from the repository root:
 
 ```sh
 mkdir -p fuzz/corpus/parse
