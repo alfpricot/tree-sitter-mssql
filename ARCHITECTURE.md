@@ -75,7 +75,7 @@ The `Cleanup stale caches` workflow ([.github/workflows/cache-cleanup.yml](.gith
 | `queries/` | Tree-sitter query files |
 | `bindings/rust`, `bindings/node` | Rust crate and Node.js addon |
 | `test/` | Corpus, fixtures, highlight tests, node-kind snapshot |
-| `tools/` | Release-policy, package-check, and prebuild-check scripts, kept only for local checks and for release re-runs of tags cut before the move to the shared actions |
+| `tools/` | Release-policy and package-check scripts, kept only for local checks and for release re-runs of tags cut before the move to the shared actions |
 | `fuzz/` | Fuzz target |
 | `docs/` | Project documentation |
 | `.github/` | `Verify`, `Gala release`, `Release`, and cache cleanup workflows, Dependabot and code owners |
