@@ -37,7 +37,7 @@ npm test
 
 CI (`Verify`) runs all of this, plus secret scanning, workflow linting, and the version, package-contents, and job-plan checks from the shared [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools) actions. It also compiles `src/scanner.c` with `-Wall -Wextra -Wpedantic -Werror`, fuzzes the parser with `npx --no-install tree-sitter fuzz` when the scanner changes (the command exits 0 even when a case fails, so read its summary for `failed fuzzing`), and, when a path the crate builds from changes, builds the crate with Rust 1.85, its declared `rust-version`. A pull request that changes only docs, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs, and so does a draft, whose final `Verify` check fails until it is marked ready.
 
-The three scripts in `tools/` (`release-policy.mjs`, `package-check.mjs`, `prebuild-check.mjs`) are not what CI runs: Verify and Release call the shared actions instead. They stay for local checks and because a release re-run of a tag cut before the move to the shared actions runs that tag's own `release.yml`, which reads them from `main`. To run the shared versions locally, clone tree-sitter-tools next to this repository and run `node ../tree-sitter-tools/scripts/package-check.mjs` (or `release-policy.mjs versions`) from here.
+The two release scripts in `tools/` (`release-policy.mjs` and `package-check.mjs`) are not what CI runs, apart from `release-policy.test.mjs`: Verify and Release call the shared actions instead. They stay for local checks and because a release re-run of a tag cut before the move to the shared actions runs that tag's own `release.yml`, which reads them from `main`. To run the shared versions locally, clone tree-sitter-tools next to this repository and run `node ../tree-sitter-tools/scripts/package-check.mjs` (or `release-policy.mjs versions`) from here.
 
 ## Pull requests
 
@@ -56,7 +56,7 @@ Before the next promotion to `main`, the repository needs this setup:
 
 - Two environments, `release` and `publish`.
 - The `RELEASE_DEPLOY_KEY` secret moved into the `release` environment (not at repository level), with a matching write deploy key that is a bypass actor on the `main` and `dev` rulesets and the `v*` tag ruleset. The `Gala release` workflow runs in that environment and passes the key only to the step that runs gala.
-- A trusted publisher on crates.io for `tree-sitter-mssql` and on npm for `tree-sitter-mssql`, each naming this repository, the workflow file `release.yml`, and the environment `publish`. The `Release` workflow exchanges the job's OIDC token for short-lived publish credentials, so no `CARGO_REGISTRY_TOKEN` or `NPM_TOKEN` secret is used; delete those secrets once the trusted publishers are in place. GitHub Packages uses the workflow's own token.
+- A trusted publisher on crates.io for `tree-sitter-mssql` and on npm for `tree-sitter-mssql`, each naming this repository, the workflow file `release.yml`, and the environment `publish`. The `Release` workflow exchanges the job's OIDC token for short-lived publish credentials, so the current workflow uses no `CARGO_REGISTRY_TOKEN` or `NPM_TOKEN` secret. Keep both secrets anyway while a tag cut before this setup might need a release re-run: such a re-run runs that tag's own `release.yml`, which still reads them. GitHub Packages uses the workflow's own token.
 
 ## Documentation
 

@@ -34,7 +34,7 @@ Tree-sitter query files for editors: `highlights.scm`, `indents.scm`, `injection
 
 ### [tools/](tools)
 
-Release-support scripts: `release-policy.mjs` validates a tag against the manifests, `package-check.mjs` verifies that the publishable crate and npm package contents are complete, and `prebuild-check.mjs` fails when the npm tarball lacks a Linux or Windows prebuild. CI no longer runs them: Verify and Release call the same checks from the shared [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools) composite actions. They stay only for local checks and because a release re-run of a tag cut before that move runs the tag's own `release.yml`, which reads them from `main`; delete them once no such tag can need a re-run.
+Release-support scripts: `release-policy.mjs` validates a tag against the manifests, and `package-check.mjs` verifies that the publishable crate and npm package contents are complete. CI no longer calls them, though Verify still runs `release-policy.test.mjs`: Verify and Release call the same checks from the shared [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools) composite actions. They stay only for local checks and because a release re-run of a tag cut before that move runs the tag's own `release.yml`, which reads them from `main`; delete them once no such tag can need a re-run.
 
 ### [fuzz/](fuzz)
 
