@@ -12,7 +12,7 @@ The Rust, Node, and Python bindings expose every query file — `HIGHLIGHTS_QUER
 
 ## Node-kind stability
 
-`test/node-kinds.txt` is the public API surface. It is generated from `src/node-types.json`, checked for drift on every pull request in `.github/workflows/verify.yml`, and attached to every GitHub Release so two versions can be diffed mechanically. Before 1.0, treat node-kind additions as compatible and removals or renames as breaking; call out either in the pull request or commit that makes the change so it is visible in `CHANGELOG.md`.
+`test/node-kinds.txt` is the public API surface. It is generated from `src/node-types.json`, checked for drift by `.github/workflows/verify.yml` on every pull request that runs the build jobs, and attached to every GitHub Release so two versions can be diffed mechanically. Treat node-kind additions as compatible and removals or renames as breaking; call out either in the pull request or commit that makes the change so it is visible in `CHANGELOG.md`.
 
 ## Version-specific and deprecated constructs
 
