@@ -6,7 +6,7 @@ Found a parser crash or hang on some input? Include the input (or a minimized ve
 
 ## Scope
 
-This policy covers the grammar, the generated parser, the scanner, and the Rust and Node.js bindings in this repository.
+This policy covers the grammar, the generated parser, the scanner, and the Rust, Node.js, Python, and Go bindings in this repository.
 
 ## Supported versions
 

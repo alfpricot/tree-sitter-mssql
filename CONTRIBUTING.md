@@ -1,6 +1,6 @@
 # Contributing to tree-sitter-mssql
 
-A tree-sitter grammar for Microsoft SQL Server T-SQL, with Rust and Node.js bindings.
+A tree-sitter grammar for Microsoft SQL Server T-SQL, with Rust, Node.js, Python, and Go bindings.
 
 ## Before you start
 
@@ -35,7 +35,20 @@ npm test
 
 `test/corpus/` holds per-construct tree assertions and `test/fixtures/*.sql` are larger files checked for `ERROR`, `MISSING`, and zero-width nodes; [docs/development.md](docs/development.md) has the fixture loop. `npm run lint` also type-checks `test/`, `tools/`, and `bindings/node/` with `tsc`. `npm test` needs a full `npm ci` so the native addon is built.
 
-CI (`Verify`) runs all of this, plus secret scanning, workflow linting, and the version, package-contents, and job-plan checks from the shared [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools) actions. It also compiles `src/scanner.c` with `-Wall -Wextra -Wpedantic -Werror`, fuzzes the parser with `npx --no-install tree-sitter fuzz` when the scanner changes (the command exits 0 even when a case fails, so read its summary for `failed fuzzing`), and, when a path the crate builds from changes, builds the crate with Rust 1.85, its declared `rust-version`. A pull request that changes only docs, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs, and so does a draft, whose final `Verify` check fails until it is marked ready.
+When you touch the Go binding or the parser, also run the Go test, which needs Go 1.26 or newer and cgo:
+
+```sh
+go test ./bindings/go
+```
+
+When you touch the Python binding or the parser, run the Python tests in a virtual environment:
+
+```sh
+pip install . pytest "tree-sitter~=0.25"
+pytest bindings/python/tests
+```
+
+CI (`Verify`) runs all of this, plus secret scanning, workflow linting, and the version, package-contents, and job-plan checks from the shared [tree-sitter-tools](https://github.com/alfpricot/tree-sitter-tools) actions. It also compiles `src/scanner.c` with `-Wall -Wextra -Wpedantic -Werror`, fuzzes the parser with `npx --no-install tree-sitter fuzz` when the scanner changes (the command exits 0 even when a case fails, so read its summary for `failed fuzzing`), and, when a path the crate builds from changes, builds the crate with Rust 1.85, its declared `rust-version`. It also runs `go test ./bindings/go`, runs the Python tests against the sdist when a path the Python package builds from changes, and builds and tests the Python wheels with cibuildwheel when the Python packaging files change and on every pull request into `main`. A pull request that changes only docs, `NOTICE`, `CODEOWNERS`, or the Dependabot config skips the build jobs, and so does a draft, whose final `Verify` check fails until it is marked ready.
 
 The two release scripts in `tools/` (`release-policy.mjs` and `package-check.mjs`) are not what CI runs, apart from `release-policy.test.mjs`: Verify and Release call the shared actions instead. They stay for local checks and because a release re-run of a tag cut before the move to the shared actions runs that tag's own `release.yml`, which reads them from `main`. To run the shared versions locally, clone tree-sitter-tools next to this repository and run `node ../tree-sitter-tools/scripts/package-check.mjs` (or `release-policy.mjs versions`) from here.
 
@@ -50,13 +63,15 @@ The two release scripts in `tools/` (`release-policy.mjs` and `package-check.mjs
 
 ## Releases
 
-Releases are cut by gala from the Conventional Commit history when `dev` is promoted to `main`; do not bump versions or edit `CHANGELOG.md` by hand. `feat` commits bump the minor version, `fix`, `perf`, `refactor` and `revert` bump the patch version, and a `!` suffix or `BREAKING CHANGE:` footer bumps the major version. The version lives in `Cargo.toml`, `package.json`, and `tree-sitter.json`, and a release bumps all three and regenerates the parser in the release commit.
+Releases are cut by gala from the Conventional Commit history when `dev` is promoted to `main`; do not bump versions or edit `CHANGELOG.md` by hand. `feat` commits bump the minor version, `fix`, `perf`, `refactor` and `revert` bump the patch version, and a `!` suffix or `BREAKING CHANGE:` footer bumps the major version. The version lives in `Cargo.toml`, `package.json`, `tree-sitter.json`, and `pyproject.toml`, and a release bumps all four and regenerates the parser in the release commit.
 
 Before the next promotion to `main`, the repository needs this setup:
 
 - Two environments, `release` and `publish`.
 - The `RELEASE_DEPLOY_KEY` secret moved into the `release` environment (not at repository level), with a matching write deploy key that is a bypass actor on the `main` and `dev` rulesets and the `v*` tag ruleset. The `Gala release` workflow runs in that environment and passes the key only to the step that runs gala.
 - A trusted publisher on crates.io for `tree-sitter-mssql` and on npm for `tree-sitter-mssql`, each naming this repository, the workflow file `release.yml`, and the environment `publish`. The `Release` workflow exchanges the job's OIDC token for short-lived publish credentials, so the current workflow uses no `CARGO_REGISTRY_TOKEN` or `NPM_TOKEN` secret. Keep both secrets anyway while a tag cut before this setup might need a release re-run: such a re-run runs that tag's own `release.yml`, which still reads them. GitHub Packages uses the workflow's own token.
+- A pending trusted publisher on PyPI for `tree-sitter-mssql` naming this repository, the workflow `release.yml`, and the environment `publish` (PyPI accepts a pending publisher for a project that does not exist yet), then the repository variable `PUBLISH_PYPI` set to `true`. Until it is `true`, the release builds the wheels and sdist but publishes nothing to PyPI.
+- Go needs no setup: it reads the module from the repository tags.
 
 ## Documentation
 
