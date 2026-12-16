@@ -26,15 +26,13 @@ For Python:
 pip install tree-sitter-mssql
 ```
 
-The Python package is not on PyPI yet: it is published from the first release with PyPI publishing enabled. Until then, install from a checkout with `pip install .`. Add the optional `core` extra (`pip install "tree-sitter-mssql[core]"`) to also install `tree-sitter~=0.25`.
+Add the optional `core` extra (`pip install "tree-sitter-mssql[core]"`) to also install `tree-sitter~=0.25`.
 
 For Go:
 
 ```sh
 go get github.com/alfpricot/tree-sitter-mssql@latest
 ```
-
-This works from the first release tag that contains `go.mod`, since Go reads modules straight from the repository tags.
 
 ### Requirements
 
