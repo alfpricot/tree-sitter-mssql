@@ -97,7 +97,7 @@ It then dispatches the `Release` workflow ([.github/workflows/release.yml](.gith
 - publishes the crate to crates.io and the npm package to npm and GitHub Packages;
 - creates the GitHub Release with the WASM build, `test/node-kinds.txt`, and `versions.json` attached.
 
-A `publish-pypi` job uploads the wheels and sdist to PyPI only when the repository variable `PUBLISH_PYPI` is `true`. The crate, npm, and GitHub Packages publishes wait for the Python build, and while `PUBLISH_PYPI` is `true` they do not run if it failed, so no registry gets a version the others lack. The GitHub Release does not wait for PyPI.
+A `publish-pypi` job uploads the wheels and sdist to PyPI only when the repository variable `PUBLISH_PYPI` is `true`. The crate, npm, and GitHub Packages publishes wait for the Python build, and while `PUBLISH_PYPI` is `true` they do not run unless it succeeded or the tag has no Python build, so no registry gets a version the others lack. The GitHub Release does not wait for PyPI.
 
 No registry publish runs unless both prebuilds succeeded, so a prebuild failure never leaves a version on crates.io alone. The shared `prebuild-check` action also fails an npm publish if the tarball lacks either prebuild, because a published version cannot be replaced. The release checks (tag resolution, package contents, npm versions, prebuilds) come from tree-sitter-tools too.
 
