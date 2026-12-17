@@ -1,6 +1,6 @@
 # tree-sitter-mssql
 
-[![Verify](https://github.com/alfpricot/tree-sitter-mssql/actions/workflows/verify.yml/badge.svg?branch=dev)](https://github.com/alfpricot/tree-sitter-mssql/actions/workflows/verify.yml) [![crates.io](https://img.shields.io/crates/v/tree-sitter-mssql.svg)](https://crates.io/crates/tree-sitter-mssql) [![npm](https://img.shields.io/npm/v/tree-sitter-mssql.svg)](https://www.npmjs.com/package/tree-sitter-mssql)
+[![Verify](https://github.com/alfpricot/tree-sitter-mssql/actions/workflows/verify.yml/badge.svg?branch=dev)](https://github.com/alfpricot/tree-sitter-mssql/actions/workflows/verify.yml) [![crates.io](https://img.shields.io/crates/v/tree-sitter-mssql.svg)](https://crates.io/crates/tree-sitter-mssql) [![npm](https://img.shields.io/npm/v/tree-sitter-mssql.svg)](https://www.npmjs.com/package/tree-sitter-mssql) [![PyPI](https://img.shields.io/pypi/v/tree-sitter-mssql.svg)](https://pypi.org/project/tree-sitter-mssql/)
 
 A [tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Microsoft SQL Server Transact-SQL (T-SQL). It covers T-SQL only, not a general or multi-dialect SQL. One grammar accepts the union of every SQL Server version's syntax, from SQL Server 2008 through the current release and Azure SQL, so a consumer never needs to know the server version a file targets. It started as a fork of [`tree-sitter-sql`](https://github.com/DerekStride/tree-sitter-sql) by Derek Stride (MIT licensed; see `LICENSE` and `NOTICE`). [docs/scope.md](docs/scope.md) holds the scope rules, version handling, and the list of covered syntax.
 
@@ -26,15 +26,13 @@ For Python:
 pip install tree-sitter-mssql
 ```
 
-The Python package is not on PyPI yet: it is published from the first release with PyPI publishing enabled. Until then, install from a checkout with `pip install .`. Add the optional `core` extra (`pip install "tree-sitter-mssql[core]"`) to also install `tree-sitter~=0.25`.
+Add the optional `core` extra (`pip install "tree-sitter-mssql[core]"`) to also install `tree-sitter~=0.25`.
 
 For Go:
 
 ```sh
 go get github.com/alfpricot/tree-sitter-mssql@latest
 ```
-
-This works from the first release tag that contains `go.mod`, since Go reads modules straight from the repository tags.
 
 ### Requirements
 
